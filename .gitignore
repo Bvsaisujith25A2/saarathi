@@ -8,3 +8,18 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Env files
+.env
+.env.*
+
+# Django DB
+db.sqlite3
+
+# Node
+node_modules/
+/static/css/output.css
+
+# Media uploads
+/media/
+
