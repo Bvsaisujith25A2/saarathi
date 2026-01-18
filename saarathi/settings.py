@@ -25,7 +25,8 @@ environ.Env.read_env(env_file=BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-+#2=r)_@cd)2(v$b3&_jweu+1fj^!=vmggy@s3nn+pkabf6wfx'
+# Load secret key from environment for safety; default is a short-lived dev key
+SECRET_KEY = env('SECRET_KEY', default='insecure-development-secret-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -36,16 +37,22 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    'allauth_ui',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'users',
+    'temples',
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
+    'widget_tweaks',
+    'slippers',
+
 ]
 
 MIDDLEWARE = [
@@ -90,7 +97,9 @@ ROOT_URLCONF = 'saarathi.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [
+            BASE_DIR / 'templates',
+        ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -177,3 +186,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Google Maps API Key
+GOOGLE_MAPS_API_KEY = env('GOOGLE_MAPS_API_KEY', default='')
+
+# Mappls API Credentials
+MAPPLS_API_KEY = env('MAPPLS_API_KEY', default='')
+MAPPLS_CLIENT_ID = env('MAPPLS_CLIENT_ID', default='')
+MAPPLS_CLIENT_SECRET = env('MAPPLS_CLIENT_SECRET', default='')
+
+# Map Settings
+USE_USER_LOCATION = env.bool('USE_USER_LOCATION', default=True)
+
