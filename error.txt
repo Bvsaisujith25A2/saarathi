@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "D:\django\saarathi\debug_import.py", line 24, in run_import
+    temples = service.fetch_tirupati_temples(radius_km=radius)
+  File "D:\django\saarathi\temples\services.py", line 375, in fetch_tirupati_temples
+    return self.fetch_temples_nearby(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        latitude=TIRUPATI_LAT, longitude=TIRUPATI_LNG, radius_km=radius_km
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\django\saarathi\temples\services.py", line 294, in fetch_temples_nearby
+    response.raise_for_status()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "D:\django\saarathi\.venv\Lib\site-packages\requests\models.py", line 1026, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 401 Client Error: Unauthorized for url: https://atlas.mappls.com/api/places/nearby/json?keywords=temple&refLocation=13.6288%2C79.4192&radius=10000

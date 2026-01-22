@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Saarathi - Your Temple Journey Guide{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero min-h-screen bg-gradient-to-br from-base-100 via-base-200 to-base-300 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5">
+        <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+                <pattern id="temple-pattern" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse">
+                    <text x="25" y="50" font-size="40" fill="currentColor">🛕</text>
+                </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#temple-pattern)" />
+        </svg>
+    </div>
+    
+    <div class="hero-content text-center z-10">
+        <div class="max-w-3xl">
+            <p class="text-secondary text-sm md:text-base font-semibold tracking-widest uppercase mb-4 animate-pulse">
+                Divine Destinations Await
+            </p>
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-bold mb-6">
+                <span class="text-primary">Your Temple</span><br/>
+                <span class="text-base-content">Journey Guide</span>
+            </h1>
+            <p class="text-base md:text-lg lg:text-xl mb-8 text-base-content/80 max-w-2xl mx-auto">
+                Discover ancient spirituality with modern convenience.<br/>
+                Navigate sacred paths, book comfortable stays, and travel with peace of mind.
+            </p>
+            <a href="#services" class="btn btn-secondary btn-lg gap-2 shadow-xl hover:shadow-2xl transition-all">
+                START PILGRIMAGE
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+        </svg>
+    </div>
+</section>
+
+<!-- Services Section -->
+<section id="services" class="py-20 bg-base-100">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <span class="text-primary">Our Services</span>
+            </h2>
+            <div class="w-24 h-1 bg-error mx-auto"></div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Temple Listings -->
+            <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-2 duration-300">
+                <div class="card-body items-center text-center">
+                    <div class="text-5xl mb-4">🛕</div>
+                    <h3 class="card-title text-primary">Temple Listings</h3>
+                    <p class="text-base-content/70">
+                        Explore our curated list of revered and modern temples with timings, history, and rituals.
+                    </p>
+                    <div class="card-actions mt-4">
+                        <a href="{% url 'temples:list' %}" class="btn btn-outline btn-primary btn-sm">Explore Temples</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Local Transport -->
+            <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-2 duration-300">
+                <div class="card-body items-center text-center">
+                    <div class="text-5xl mb-4">🚌</div>
+                    <h3 class="card-title text-primary">Local Transport</h3>
+                    <p class="text-base-content/70">
+                        Fast-track your darshan with local buses, private taxis, and shuttle services to sacred sites.
+                    </p>
+                    <div class="card-actions mt-4">
+                        <button class="btn btn-outline btn-primary btn-sm">Book Transport</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Affordable Stays -->
+            <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-2 duration-300">
+                <div class="card-body items-center text-center">
+                    <div class="text-5xl mb-4">🏨</div>
+                    <h3 class="card-title text-primary">Affordable Stays</h3>
+                    <p class="text-base-content/70">
+                        Curated list of devotional, hotels, and resort houses that fit every pilgrim's budget.
+                    </p>
+                    <div class="card-actions mt-4">
+                        <button class="btn btn-outline btn-primary btn-sm">Find Stays</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Navigation Maps -->
+            <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-2 duration-300">
+                <div class="card-body items-center text-center">
+                    <div class="text-5xl mb-4">🗺️</div>
+                    <h3 class="card-title text-primary">Navigation Maps</h3>
+                    <p class="text-base-content/70">
+                        Precise real-time navigation to temples, sacred sites, and hidden spiritual gems.
+                    </p>
+                    <div class="card-actions mt-4">
+                        <button class="btn btn-outline btn-primary btn-sm">View Maps</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Temples Section -->
+<section class="py-20 bg-base-200">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <span class="text-primary">Featured Temples</span>
+            </h2>
+            <p class="text-base-content/70 max-w-2xl mx-auto">
+                Discover the most revered temples and sacred destinations
+            </p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Temple Card 1 -->
+            <div class="card bg-base-100 shadow-xl image-full">
+                <figure>
+                    <div class="w-full h-64 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                        <span class="text-8xl">🛕</span>
+                    </div>
+                </figure>
+                <div class="card-body">
+                    <h3 class="card-title text-white">Tirupati Balaji</h3>
+                    <p class="text-white/80">Lord Venkateswara Temple</p>
+                    <div class="card-actions justify-end">
+                        <button class="btn btn-primary btn-sm">View Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Temple Card 2 -->
+            <div class="card bg-base-100 shadow-xl image-full">
+                <figure>
+                    <div class="w-full h-64 bg-gradient-to-br from-secondary/20 to-error/20 flex items-center justify-center">
+                        <span class="text-8xl">🕉️</span>
+                    </div>
+                </figure>
+                <div class="card-body">
+                    <h3 class="card-title text-white">Kedarnath Temple</h3>
+                    <p class="text-white/80">One of the twelve Jyotirlingas</p>
+                    <div class="card-actions justify-end">
+                        <button class="btn btn-primary btn-sm">View Details</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Temple Card 3 -->
+            <div class="card bg-base-100 shadow-xl image-full">
+                <figure>
+                    <div class="w-full h-64 bg-gradient-to-br from-error/20 to-primary/20 flex items-center justify-center">
+                        <span class="text-8xl">⛩️</span>
+                    </div>
+                </figure>
+                <div class="card-body">
+                    <h3 class="card-title text-white">Golden Temple</h3>
+                    <p class="text-white/80">Harmandir Sahib, Amritsar</p>
+                    <div class="card-actions justify-end">
+                        <button class="btn btn-primary btn-sm">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Spiritual Connectivity Section -->
+<section class="py-20 bg-base-100 relative overflow-hidden">
+    <div class="absolute inset-0 flex items-center justify-center opacity-10">
+        <span class="text-[600px] font-bold text-primary">ॐ</span>
+    </div>
+    <div class="container mx-auto px-4 relative z-10">
+        <div class="text-center">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">
+                <span class="text-primary">Spiritual Connectivity</span>
+            </h2>
+            <p class="text-base-content/70 text-lg max-w-2xl mx-auto">
+                Bridging the gap between devotion and destination
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- About Platform Section -->
+<section class="py-20 bg-base-200">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <!-- Logo Card -->
+            <div class="card bg-base-100 shadow-2xl">
+                <div class="card-body items-center justify-center p-12">
+                    <div class="text-center">
+                        <div class="text-8xl mb-4">🛕</div>
+                        <h3 class="text-5xl font-bold">
+                            <span class="text-secondary">SAARATHI</span>
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- About Content -->
+            <div>
+                <p class="text-secondary text-sm font-semibold tracking-widest uppercase mb-4">
+                    ABOUT PLATFORM
+                </p>
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">
+                    Bridging Tradition with <span class="text-secondary">Technology</span>
+                </h2>
+                <p class="text-base-content/70 text-lg mb-6">
+                    Saarathi is more than just a travel guide. It's a spiritual companion designed to make your pilgrimage seamless. We understand the devotion that drives your journey, and we are here to ensure that nothing stands between you and your spiritual destination.
+                </p>
+                <p class="text-base-content/70 text-lg mb-8">
+                    From finding the hidden temples to remote villages to booking the most comfortable stay, from the right driver, Saarathi integrates every devotion.
+                </p>
+                <div class="grid grid-cols-3 gap-6">
+                    <div>
+                        <div class="text-4xl font-bold text-primary mb-2">500+</div>
+                        <div class="text-sm text-base-content/70">TEMPLES LISTED</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-primary mb-2">50k+</div>
+                        <div class="text-sm text-base-content/70">HAPPY PILGRIMS</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-primary mb-2">100%</div>
+                        <div class="text-sm text-base-content/70">VERIFIED INFO</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="py-20 bg-gradient-to-r from-primary via-secondary to-error">
+    <div class="container mx-auto px-4">
+        <div class="text-center max-w-3xl mx-auto">
+            <h2 class="text-4xl md:text-5xl font-bold text-neutral mb-6">
+                Ready to Begin Your Spiritual Journey?
+            </h2>
+            <p class="text-neutral/80 text-lg mb-8">
+                Join thousands of pilgrims who trust Saarathi for their temple visits
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#" class="btn btn-neutral btn-lg">Get Started</a>
+                <a href="#" class="btn btn-outline btn-lg text-neutral border-neutral hover:bg-neutral hover:text-primary">Learn More</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-20 bg-base-100">
+    <div class="container mx-auto px-4">
+        <div class="stats stats-vertical lg:stats-horizontal shadow-xl w-full">
+            <div class="stat place-items-center">
+                <div class="stat-title">Temples Listed</div>
+                <div class="stat-value text-primary">500+</div>
+                <div class="stat-desc">Across India</div>
+            </div>
+            
+            <div class="stat place-items-center">
+                <div class="stat-title">Happy Pilgrims</div>
+                <div class="stat-value text-secondary">10K+</div>
+                <div class="stat-desc">And counting</div>
+            </div>
+            
+            <div class="stat place-items-center">
+                <div class="stat-title">Transport Partners</div>
+                <div class="stat-value text-error">200+</div>
+                <div class="stat-desc">Reliable services</div>
+            </div>
+            
+            <div class="stat place-items-center">
+                <div class="stat-title">Accommodation</div>
+                <div class="stat-value text-success">1000+</div>
+                <div class="stat-desc">Options available</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

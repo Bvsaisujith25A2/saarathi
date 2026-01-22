@@ -1,0 +1,144 @@
+/* Saarathi Dark Theme */
+:root {
+    /* Palette-aligned tokens */
+    --gold-primary: #FFD700;   /* Rich Gold */
+    --gold-bright: #FFC107;    /* Bright Yellow */
+    --orange-deep: #FF8C00;    /* Deep Orange */
+    --red-vibrant: #FF0000;    /* Vibrant Red */
+    --brown-golden: #A0522D;   /* Golden Brown */
+    --charcoal: #1A1A1A;       /* Dark Charcoal */
+    --bronze: #5C3A00;         /* Dark Bronze */
+
+    /* Derived surface/system colors */
+    --bg: #0f1319;
+    --card: #171d26;
+    --text: #f1f2f6;
+    --muted: #c5cbd8;
+    --border: #252e3b;
+    --accent: var(--red-vibrant);
+    --accent-2: var(--orange-deep);
+    --highlight: var(--gold-primary);
+    --nav-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --radius: 12px;
+    --font-sans: "Montserrat", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+.container {
+    width: min(1100px, 92vw);
+    margin: 0 auto;
+}
+
+/* Header / Navbar */
+.navbar {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    box-shadow: var(--nav-shadow);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.navbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    color: var(--text);
+}
+
+.navbar__logo {
+    height: 44px;
+    width: auto;
+}
+
+.navbar__menu {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-left: auto;
+}
+
+.navbar__link {
+    position: relative;
+    padding: 6px 0;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: color 0.2s ease;
+}
+
+.navbar__link:hover { color: var(--accent); }
+
+.navbar__link.is-active {
+    color: var(--accent);
+}
+
+.navbar__link.is-active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+/* Cards & panels */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 16px 60px rgba(0, 0, 0, 0.35);
+    padding: 24px;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+
+.btn--primary {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 50%, var(--highlight) 100%);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(255, 0, 0, 0.35);
+}
+
+.btn--primary:hover { transform: translateY(-1px); }
+
+.btn--ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+}
+
+/* Footer accent line */
+.navbar__accent-line {
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold-primary) 0%, var(--orange-deep) 55%, var(--red-vibrant) 100%);
+    border-radius: 999px;
+    margin-top: 10px;
+}

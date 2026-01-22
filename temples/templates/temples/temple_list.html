@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Temples - Saarathi{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero min-h-[50vh] bg-gradient-to-br from-base-100 via-base-200 to-base-300 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5 flex items-center justify-center">
+        <span class="text-[400px] font-bold text-primary">🛕</span>
+    </div>
+    
+    <div class="hero-content text-center z-10">
+        <div class="max-w-2xl">
+            <h1 class="text-5xl md:text-6xl font-bold mb-6">
+                Explore <span class="text-primary">Sacred Temples</span>
+            </h1>
+            <p class="text-lg md:text-xl text-base-content/80 mb-8">
+                Discover verified temples across India
+            </p>
+            <div class="flex gap-4 justify-center flex-col sm:flex-row">
+                <a href="{% url 'temples:map' %}" class="btn btn-primary btn-lg">
+                    View on Map
+                </a>
+                <a href="#temples-list" class="btn btn-outline btn-lg">
+                    Browse All
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Temples List Section -->
+<section id="temples-list" class="py-20 bg-base-100">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold mb-4">
+                {{ temples.paginator.count }} <span class="text-primary">Verified Temples</span>
+            </h2>
+            <p class="text-base-content/70">Carefully curated and verified temple listings</p>
+        </div>
+        
+        {% if temples %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for temple in temples %}
+                    <div class="card bg-base-200 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-2">
+                        {% if temple.image %}
+                            <figure>
+                                <img src="{{ temple.image.url }}" alt="{{ temple.name }}" class="w-full h-48 object-cover">
+                            </figure>
+                        {% else %}
+                            <figure class="bg-gradient-to-br from-primary/20 to-secondary/20 h-48 flex items-center justify-center">
+                                <span class="text-6xl">🛕</span>
+                            </figure>
+                        {% endif %}
+                        <div class="card-body">
+                            <h2 class="card-title text-primary">{{ temple.name }}</h2>
+                            <p class="text-base-content/70 text-sm">{{ temple.address }}</p>
+                            
+                            {% if temple.google_rating %}
+                                <div class="flex items-center gap-2 text-sm mb-2">
+                                    <span class="text-yellow-500">{{ temple.get_rating_display }}</span>
+                                    <span class="text-base-content/60">({{ temple.google_reviews_count }} reviews)</span>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="card-actions justify-end mt-4">
+                                <a href="{% url 'temples:detail' temple.id %}" class="btn btn-primary btn-sm">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <div class="flex justify-center mt-12 gap-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="btn btn-outline">« First</a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline">‹ Previous</a>
+                    {% endif %}
+                    
+                    <div class="btn btn-disabled">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-outline">Next ›</a>
+                        <a href="?page={{ page_obj.paginator.num_pages }}" class="btn btn-outline">Last »</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="text-center py-12">
+                <p class="text-xl text-base-content/70">No temples found. Check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profile Photo - Saarathi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-text {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+        
+        h1 {
+            margin-bottom: 30px;
+            color: #333;
+            text-align: center;
+            font-size: 28px;
+        }
+        
+        .avatar-preview {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .avatar-preview img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .avatar-source {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .avatar-source.google {
+            color: #4285f4;
+        }
+        
+        .avatar-source.uploaded {
+            color: #34a853;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            color: #667eea;
+            font-weight: 500;
+        }
+        
+        .file-input-label:hover {
+            background: linear-gradient(135deg, #667eea25 0%, #764ba225 100%);
+            border-color: #764ba2;
+            color: #764ba2;
+        }
+        
+        .file-input-label.has-file {
+            background: linear-gradient(135deg, #34a85315 0%, #34a85315 100%);
+            border-color: #34a853;
+            color: #34a853;
+        }
+        
+        .file-name {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .form-text {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+            margin-top: 0;
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .messages {
+            margin-bottom: 20px;
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .help-text {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+            border-left: 4px solid #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+            <div class="logo-text">🏛️ SAARATHI</div>
+        </div>
+        
+        <h1>Profile Photo</h1>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_phone_number">Phone Number</label>
+                {{ form.phone_number }}
+                <div class="form-text">
+                    Optional. Include country code if applicable.
+                </div>
+                {% if form.phone_number.errors %}
+                    <div class="alert alert-error" style="margin-top: 10px;">
+                        {{ form.phone_number.errors }}
+                    </div>
+                {% endif %}
+            </div>
+        
+        <div class="avatar-preview">
+            {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Your profile photo">
+                <div class="avatar-source uploaded">
+                    ✓ Your uploaded photo
+                </div>
+            {% elif profile.avatar_url %}
+                <img src="{{ profile.avatar_url }}" alt="Your profile photo">
+                <div class="avatar-source google">
+                    📷 Google profile photo
+                </div>
+            {% else %}
+                <div style="width: 140px; height: 140px; margin: 0 auto 15px; background: #f0f0f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #999;">
+                    No photo
+                </div>
+            {% endif %}
+        </div>
+
+            <div class="form-group">
+                <label for="id_avatar">Upload New Photo</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="id_avatar" name="avatar" accept="image/*" class="file-input" onchange="updateLabel(this)">
+                    <label for="id_avatar" class="file-input-label">
+                        <span>📁 Click to select image or drag & drop</span>
+                    </label>
+                </div>
+                <div class="form-text">
+                    Supported: JPEG, PNG, GIF, WebP • Max size: 5MB
+                </div>
+                {% if form.avatar.errors %}
+                    <div class="alert alert-error" style="margin-top: 10px;">
+                        {{ form.avatar.errors }}
+                    </div>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Save Photo</button>
+            <a href="{% url 'users:detail' %}" class="btn btn-secondary">Back to Profile</a>
+        </form>
+        
+        <div class="help-text">
+            <strong>💡 How it works:</strong><br>
+            If you don't upload a photo, your Google profile photo is used automatically. 
+            Upload your own photo anytime to replace it.
+        </div>
+    </div>
+    
+    <script>
+        function updateLabel(input) {
+            const label = input.nextElementSibling;
+            if (input.files && input.files[0]) {
+                label.classList.add('has-file');
+                label.innerHTML = `✓ ${input.files[0].name}`;
+            } else {
+                label.classList.remove('has-file');
+                label.innerHTML = '<span>📁 Click to select image or drag & drop</span>';
+            }
+        }
+        
+        // Drag and drop
+        const fileInput = document.querySelector('.file-input');
+        const label = fileInput.nextElementSibling;
+        
+        label.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            label.style.background = 'linear-gradient(135deg, #667eea35 0%, #764ba235 100%)';
+        });
+        
+        label.addEventListener('dragleave', () => {
+            label.style.background = '';
+        });
+        
+        label.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileInput.files = e.dataTransfer.files;
+            updateLabel(fileInput);
+            label.style.background = '';
+        });
+    </script>
+</body>
+</html>

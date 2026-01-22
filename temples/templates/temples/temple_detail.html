@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ temple.name }} - Saarathi{% endblock %}
+
+{% block content %}
+<!-- Temple Detail Hero -->
+<section class="hero min-h-[60vh] bg-base-200 relative overflow-hidden">
+    {% if temple.image %}
+        <figure class="absolute inset-0">
+            <img src="{{ temple.image.url }}" alt="{{ temple.name }}" class="w-full h-full object-cover opacity-30">
+        </figure>
+    {% else %}
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+            <span class="text-[300px] font-bold text-primary opacity-10">🛕</span>
+        </div>
+    {% endif %}
+    
+    <div class="hero-content text-center z-10">
+        <div class="max-w-3xl">
+            <h1 class="text-5xl md:text-6xl font-bold mb-4 text-primary">{{ temple.name }}</h1>
+            <p class="text-lg text-base-content/80 mb-6">{{ temple.address }}</p>
+            
+            {% if temple.google_rating %}
+                <div class="flex items-center justify-center gap-4 mb-8">
+                    <div class="badge badge-lg badge-primary">
+                        ⭐ {{ temple.google_rating }}/5.0
+                    </div>
+                    <div class="badge badge-lg badge-secondary">
+                        {{ temple.google_reviews_count }} Reviews
+                    </div>
+                </div>
+            {% endif %}
+            
+            <div class="flex gap-4 justify-center flex-wrap">
+                {% if temple.google_website %}
+                    <a href="{{ temple.google_website }}" target="_blank" class="btn btn-primary">
+                        Visit Website
+                    </a>
+                {% endif %}
+                {% if temple.google_phone %}
+                    <a href="tel:{{ temple.google_phone }}" class="btn btn-secondary">
+                        {{ temple.google_phone }}
+                    </a>
+                {% endif %}
+                <button class="btn btn-outline" onclick="document.getElementById('map-modal').showModal()">
+                    View on Map
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Temple Information -->
+<section class="py-20 bg-base-100">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2">
+                {% if temple.description %}
+                    <div class="card bg-base-200 shadow-xl mb-8">
+                        <div class="card-body">
+                            <h2 class="card-title mb-4">About This Temple</h2>
+                            <p class="text-base-content/70">{{ temple.description }}</p>
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Google Information -->
+                <div class="card bg-base-200 shadow-xl mb-8">
+                    <div class="card-body">
+                        <h2 class="card-title mb-4">Temple Information</h2>
+                        <div class="space-y-4">
+                            <div>
+                                <p class="label label-text-alt uppercase font-semibold text-primary">Location</p>
+                                <p class="text-base-content/70">{{ temple.address }}</p>
+                            </div>
+                            
+                            {% if temple.google_opening_hours %}
+                                <div>
+                                    <p class="label label-text-alt uppercase font-semibold text-primary">Opening Hours</p>
+                                    <div class="text-base-content/70">
+                                        {% for day, hours in temple.google_opening_hours.items %}
+                                            <p>{{ day }}: {{ hours }}</p>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            
+                            {% if temple.google_phone %}
+                                <div>
+                                    <p class="label label-text-alt uppercase font-semibold text-primary">Phone</p>
+                                    <p class="text-base-content/70"><a href="tel:{{ temple.google_phone }}" class="link link-primary">{{ temple.google_phone }}</a></p>
+                                </div>
+                            {% endif %}
+                            
+                            {% if temple.google_website %}
+                                <div>
+                                    <p class="label label-text-alt uppercase font-semibold text-primary">Website</p>
+                                    <p class="text-base-content/70"><a href="{{ temple.google_website }}" target="_blank" class="link link-primary">{{ temple.google_website }}</a></p>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div>
+                <!-- Quick Info Card -->
+                <div class="card bg-primary text-primary-content shadow-xl mb-8">
+                    <div class="card-body">
+                        <h2 class="card-title">Quick Info</h2>
+                        <div class="space-y-3">
+                            <div>
+                                <p class="opacity-80">Coordinates</p>
+                                <p class="font-mono">{{ temple.latitude }}, {{ temple.longitude }}</p>
+                            </div>
+                            <button class="btn btn-outline btn-sm w-full" onclick="copyToClipboard('{{ temple.latitude }},{{ temple.longitude }}')">
+                                Copy Coordinates
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Verified Badge -->
+                {% if temple.is_verified %}
+                    <div class="alert alert-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>Verified by Saarathi</span>
+                    </div>
+                {% endif %}
+                
+                {% if temple.is_featured %}
+                    <div class="alert alert-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4v2m0 4v2M6.34 12a6.5 6.5 0 1012.32 0"></path>
+                        </svg>
+                        <span>Featured Temple</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Map Modal -->
+<dialog id="map-modal" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box w-full">
+        <h3 class="font-bold text-lg mb-4">{{ temple.name }} Location</h3>
+        <div id="detail-map" class="w-full h-96 rounded-lg border border-base-300 mb-4"></div>
+        <div class="modal-action">
+            <form method="dialog">
+                <button class="btn">Close</button>
+            </form>
+        </div>
+    </div>
+</dialog>
+
+<!-- Back Button -->
+<div class="py-8 bg-base-100">
+    <div class="container mx-auto px-4">
+        <a href="{% url 'temples:list' %}" class="btn btn-outline gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Temples
+        </a>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let detailMap = null;
+    
+    function initDetailMap() {
+        if (detailMap) return; // Already initialized
+        
+        const location = {lat: {{ temple.latitude }}, lng: {{ temple.longitude }}};
+        
+        // Initialize Leaflet map
+        detailMap = L.map('detail-map').setView([location.lat, location.lng], 15);
+        
+        // Add OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        }).addTo(detailMap);
+        
+        // Create custom marker icon
+        const icon = L.divIcon({
+            html: `<div style="background:#ff6b6b; width:40px; height:40px; border-radius:50%; border:4px solid white; box-shadow:0 2px 5px rgba(0,0,0,0.3); display:flex; align-items:center; justify-content:center; font-size:20px;">🕉️</div>`,
+            className: '',
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+        
+        // Add marker
+        L.marker([location.lat, location.lng], { icon: icon })
+            .bindPopup(`<strong>{{ temple.name }}</strong><br>{{ temple.address }}`)
+            .addTo(detailMap)
+            .openPopup();
+        
+        // Invalidate size after a moment
+        setTimeout(() => {
+            detailMap.invalidateSize();
+        }, 100);
+    }
+    
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Coordinates copied to clipboard!');
+        });
+    }
+    
+    // Initialize map when modal opens
+    document.getElementById('map-modal').addEventListener('show.bs.modal', function() {
+        setTimeout(initDetailMap, 100);
+    });
+    
+    // Also handle for native dialog
+    const mapModal = document.getElementById('map-modal');
+    if (mapModal) {
+        const observer = new MutationObserver(function(mutations) {
+            mutations.forEach(function(mutation) {
+                if (mutation.target.open) {
+                    setTimeout(initDetailMap, 100);
+                }
+            });
+        });
+        observer.observe(mapModal, { attributes: true });
+    }
+</script>
+{% endblock %}
