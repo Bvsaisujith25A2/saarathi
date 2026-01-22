@@ -11,7 +11,7 @@ wheels/
 
 # Env files
 .env
-.env.*
+
 
 # Django DB
 db.sqlite3
@@ -23,3 +23,4 @@ node_modules/
 # Media uploads
 /media/
 
+.env
