@@ -21,7 +21,7 @@ Saarathi{% endblock %} {% block extra_css %}
   #map-container {
     position: relative;
     width: 100%;
-    height: calc(100vh - 120px); /* Adjust based on your navbar height */
+    height: calc(100vh - 120px); /* Adjust based on navbar height */
   }
 
   #map {
@@ -125,7 +125,7 @@ Saarathi{% endblock %} {% block extra_css %}
     background: #e0e0e0;
   }
 
-  /* --- Pulsing Animation for Markers (Option 1) --- */
+  /* --- Pulsing Animation for Markers --- */
   @keyframes pulse-ring {
     0% {
       transform: scale(0.33);
@@ -133,8 +133,8 @@ Saarathi{% endblock %} {% block extra_css %}
     }
     80%,
     100% {
-      transform: scale(2); /* Expand to 2x size */
-      opacity: 0; /* Fade out */
+      transform: scale(2);
+      opacity: 0;
     }
   }
 
@@ -154,21 +154,17 @@ Saarathi{% endblock %} {% block extra_css %}
     position: absolute;
     height: 50px;
     width: 50px;
-    /* This border color will match the marker color via inline style in JS, 
-       or default to red if not overridden */
     border: 3px solid rgba(255, 107, 107, 0.6);
     border-radius: 50%;
-    top: -13px; /* Center the ring around the 30px icon */
+    top: -13px;
     left: -13px;
     animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-    box-sizing: border-box;
-    pointer-events: none; /* Let clicks pass through to the marker */
+    pointer-events: none;
   }
 
   .temple-marker-icon {
     position: relative;
     z-index: 2;
-    /* Subtle breathing animation for the icon itself */
     animation: pulse-dot 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) -0.4s
       infinite;
   }
@@ -191,21 +187,13 @@ Saarathi{% endblock %} {% block extra_css %}
 
   .temple-popup-info {
     font-size: 13px;
-    line-height: 1.6;
     color: #555;
-  }
-
-  .temple-popup-rating {
-    margin: 5px 0;
-    color: #ff9800;
-    font-weight: 600;
   }
 
   .temple-popup-address {
     font-size: 12px;
     color: #888;
     margin-top: 8px;
-    line-height: 1.4;
     border-top: 1px solid #eee;
     padding-top: 8px;
   }
@@ -224,7 +212,6 @@ Saarathi{% endblock %} {% block extra_css %}
     border-radius: 4px;
     font-size: 12px;
     font-weight: 600;
-    transition: background 0.3s;
   }
 
   .temple-popup-action a:hover {
@@ -251,19 +238,16 @@ Saarathi{% endblock %} {% block extra_css %}
     display: flex;
     animation: fadeIn 0.3s ease-in;
   }
-
   .status-message.success {
     color: #2e7d32;
     background: #e8f5e9;
     border-left: 4px solid #2e7d32;
   }
-
   .status-message.error {
     color: #c62828;
     background: #ffebee;
     border-left: 4px solid #c62828;
   }
-
   .status-message.loading {
     color: #0277bd;
     background: #e1f5fe;
@@ -281,7 +265,7 @@ Saarathi{% endblock %} {% block extra_css %}
     }
   }
 
-  /* --- Controls Info (Bottom Right) --- */
+  /* --- Controls Info --- */
   .controls-info {
     position: absolute;
     bottom: 20px;
@@ -290,9 +274,9 @@ Saarathi{% endblock %} {% block extra_css %}
     padding: 12px 16px;
     border-radius: 4px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 999;
     font-size: 12px;
     color: #666;
-    z-index: 999;
   }
 
   .temple-count {
@@ -306,28 +290,29 @@ Saarathi{% endblock %} {% block extra_css %}
   <div id="map"></div>
 
   <div class="search-panel">
-    <h3><i class="fas fa-search-location"></i> Find Temples</h3>
+    <h3><i class="fas fa-search-location"></i> Find Temples (OSM)</h3>
 
     <div class="form-group">
-      <label for="temple-search">Temple Name</label>
-      <input type="text" id="temple-search" placeholder="e.g., Venkateswara" />
+      <label for="temple-search">Filter by Name (Optional)</label>
+      <input
+        type="text"
+        id="temple-search"
+        placeholder="e.g., Shiva, Ganesh..."
+      />
     </div>
 
     <div class="form-group">
       <label for="search-radius">Search Radius (km)</label>
       <select id="search-radius">
-        <option value="">All Regions</option>
-        <option value="5">5 km</option>
-        <option value="10" selected>10 km</option>
-        <option value="15">15 km</option>
+        <option value="5" selected>5 km</option>
+        <option value="10">10 km</option>
         <option value="25">25 km</option>
         <option value="50">50 km</option>
-        <option value="100">100 km</option>
       </select>
     </div>
 
     <button class="btn-search" id="btn-search">
-      <i class="fas fa-search"></i> Search
+      <i class="fas fa-search"></i> Search Nearby
     </button>
     <button class="btn-reset" id="btn-reset">
       <i class="fas fa-redo"></i> Reset
@@ -349,11 +334,8 @@ Saarathi{% endblock %} {% block extra_css %}
 <script>
   // Configuration
   const CONFIG = {
-      tirupati: {
-          lat: 13.6288,
-          lng: 79.4192
-      },
-      defaultZoom: 12,
+      tirupati: { lat: 13.6288, lng: 79.4192 },
+      defaultZoom: 13,
       useUserLocation: {{ USE_USER_LOCATION|default:"true"|lower }}
   };
 
@@ -362,85 +344,114 @@ Saarathi{% endblock %} {% block extra_css %}
   let currentLocation = null;
   let userLocationMarker = null;
 
-  // --- Map Initialization ---
+  // --- 1. Map Initialization ---
   function initMap() {
       try {
           map = L.map('map').setView([CONFIG.tirupati.lat, CONFIG.tirupati.lng], CONFIG.defaultZoom);
 
-          // Add OpenStreetMap tiles
+          // Standard OpenStreetMap Tiles
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
               attribution: '© OpenStreetMap contributors',
               maxZoom: 19
           }).addTo(map);
 
+          // Invalidate size to ensure full rendering
           setTimeout(() => { map.invalidateSize(); }, 200);
-
       } catch (error) {
           console.error('Error initializing map:', error);
           showStatus('⚠️ Failed to load map tiles.', 'error');
       }
   }
 
-  // --- API Interaction ---
+  // --- 2. Fetch Data from Overpass API (OSM) ---
   function loadTemples(filters = {}) {
-      showStatus('Loading temples...', 'loading');
+      showStatus('Fetching temples from OpenStreetMap...', 'loading');
 
-      let url = '/temples/api/';
-      const params = new URLSearchParams();
+      // Determine center point (User location OR Default Tirupati)
+      let lat = filters.lat || (currentLocation ? currentLocation.lat : CONFIG.tirupati.lat);
+      let lng = filters.lng || (currentLocation ? currentLocation.lng : CONFIG.tirupati.lng);
 
-      if (filters.search) params.append('search', filters.search);
-      if (filters.radius) params.append('radius', filters.radius);
+      let radiusKm = filters.radius || 5;
+      let radiusMeters = radiusKm * 1000;
 
-      if (filters.lat && filters.lng) {
-          params.append('lat', filters.lat);
-          params.append('lng', filters.lng);
-      }
+      // Build Overpass QL Query: "find nodes/ways tagged as hindu place_of_worship around X lat/lon"
+      const query = `
+        [out:json][timeout:25];
+        (
+          node["amenity"="place_of_worship"]["religion"="hindu"](around:${radiusMeters},${lat},${lng});
+          way["amenity"="place_of_worship"]["religion"="hindu"](around:${radiusMeters},${lat},${lng});
+          relation["amenity"="place_of_worship"]["religion"="hindu"](around:${radiusMeters},${lat},${lng});
+        );
+        out center;
+      `;
 
-      if (params.toString()) {
-          url += '?' + params.toString();
-      }
+      // Use Overpass API
+      const url = `https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`;
 
       fetch(url)
           .then(response => {
-              if (!response.ok) throw new Error('API request failed');
+              if (!response.ok) throw new Error('Overpass API request failed');
               return response.json();
           })
           .then(data => {
               clearMarkers();
 
-              const temples = data.data || [];
-              addMarkers(temples);
-              updateTempleCount(data.count || temples.length);
+              // Map raw OSM data to our simple structure
+              const temples = data.elements.map(item => {
+                  let tLat, tLng;
+                  // Ways/Relations use 'center', Nodes use 'lat/lon'
+                  if (item.center) { tLat = item.center.lat; tLng = item.center.lon; }
+                  else { tLat = item.lat; tLng = item.lon; }
 
-              showStatus(`✓ Found ${data.count || temples.length} temples`, 'success');
+                  return {
+                      id: item.id,
+                      name: item.tags.name || item.tags['name:en'] || "Unknown Temple",
+                      latitude: tLat,
+                      longitude: tLng,
+                      // Try to find address tags, or fallback
+                      address: item.tags['addr:street'] || item.tags['addr:city'] || "Location from OpenStreetMap",
+                      distance_km: calculateDistance(lat, lng, tLat, tLng).toFixed(1)
+                  };
+              });
 
-              if (filters.search && temples.length > 0 && !filters.radius) {
-                 const group = L.featureGroup(markers);
-                 map.fitBounds(group.getBounds().pad(0.1));
+              // Apply text search filter (Client-side)
+              let finalTemples = temples;
+              if (filters.search) {
+                  const term = filters.search.toLowerCase();
+                  finalTemples = temples.filter(t => t.name.toLowerCase().includes(term));
+              }
+
+              addMarkers(finalTemples);
+              updateTempleCount(finalTemples.length);
+
+              if (finalTemples.length === 0) {
+                  showStatus('No temples found in this radius.', 'info');
+              } else {
+                  showStatus(`✓ Found ${finalTemples.length} temples nearby`, 'success');
               }
           })
           .catch(error => {
               console.error('Error loading temples:', error);
-              showStatus('⚠️ Error loading temples. Please try again.', 'error');
+              showStatus('⚠️ Error connecting to OSM.', 'error');
           });
   }
 
-  // --- Marker Management (With Pulse Effect) ---
+  // --- 3. Marker Creation (With Pulsing Effect) ---
   function addMarkers(temples) {
       if (!temples || temples.length === 0) return;
 
       temples.forEach(temple => {
-          const iconColor = getMarkerColor(temple.rating || 0);
+          const iconColor = '#f57c00'; // Default Orange for Hindu Temples
 
-          // Updated Icon HTML to include the pulse ring
           const icon = L.divIcon({
+              // The HTML includes the .pulse-ring div and the icon div
               html: `
                   <div class="pulse-ring" style="border-color: ${iconColor};"></div>
                   <div class="temple-marker-icon" style="background-color: ${iconColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 14px;">
                       🕉️
                   </div>
               `,
-              className: '', // Remove default leaflet class to avoid box style
+              className: '', // Clear default class to avoid square box
               iconSize: [30, 30],
               iconAnchor: [15, 15],
               popupAnchor: [0, -15]
@@ -449,25 +460,20 @@ Saarathi{% endblock %} {% block extra_css %}
           const marker = L.marker([temple.latitude, temple.longitude], { icon: icon })
               .addTo(map);
 
-          // Build Popup Content
-          const ratingDisplay = (temple.rating > 0)
-              ? `⭐ ${temple.rating} <span style="color:#888; font-weight:400;">(${temple.reviews_count || 0})</span>`
-              : '<span style="color:#888;">Not rated</span>';
-
-          const distanceDisplay = temple.distance_km
-              ? `<div style="margin-top: 5px; color: #ff6b6b; font-weight: 600; font-size: 12px;">📍 ${temple.distance_km} km away</div>`
-              : '';
+          // Google Maps Directions Link
+          const mapsLink = `https://www.google.com/maps?q=${temple.latitude},${temple.longitude}`;
 
           const popupContent = `
               <div class="temple-popup">
                   <div class="temple-popup-title">${temple.name}</div>
                   <div class="temple-popup-info">
-                      <div class="temple-popup-rating">${ratingDisplay}</div>
-                      ${distanceDisplay}
+                      <div style="margin-top: 5px; color: #ff6b6b; font-weight: 600; font-size: 12px;">
+                          📍 ${temple.distance_km} km away
+                      </div>
                   </div>
-                  <div class="temple-popup-address">${temple.address || 'No address available'}</div>
+                  <div class="temple-popup-address">${temple.address}</div>
                   <div class="temple-popup-action">
-                      <a href="/temples/${temple.id}/">View Details →</a>
+                      <a href="${mapsLink}" target="_blank">Get Directions →</a>
                   </div>
               </div>
           `;
@@ -477,23 +483,15 @@ Saarathi{% endblock %} {% block extra_css %}
       });
   }
 
-  function getMarkerColor(rating) {
-      if (rating >= 4.5) return '#d32f2f';      // Red (Excellent)
-      else if (rating >= 4.0) return '#f57c00'; // Orange (Good)
-      else if (rating >= 3.0) return '#fbc02d'; // Yellow (Average)
-      else return '#1976d2';                    // Blue (Unrated/Low)
-  }
-
   function clearMarkers() {
       markers.forEach(marker => map.removeLayer(marker));
       markers = [];
   }
 
-  // --- User Location Logic ---
+  // --- 4. User Location Handling ---
   function getUserLocation(triggerSearch = true) {
       if (!navigator.geolocation) {
-          console.warn('Geolocation not supported');
-          loadTemples();
+          loadTemples(); // Fallback to default config location
           return;
       }
 
@@ -508,101 +506,71 @@ Saarathi{% endblock %} {% block extra_css %}
 
               map.setView([currentLocation.lat, currentLocation.lng], 13);
 
+              // Add "You are here" marker
               if (userLocationMarker) map.removeLayer(userLocationMarker);
-
               userLocationMarker = L.marker([currentLocation.lat, currentLocation.lng], {
                    title: "Your Location"
               }).addTo(map).bindPopup("<b>You are here</b>").openPopup();
 
-              if (triggerSearch) {
-                  performSearch();
-              }
+              if (triggerSearch) performSearch();
           },
           (error) => {
               console.warn('Geolocation error:', error);
-              showStatus('⚠️ Location access denied. Showing all temples.', 'error');
-              loadTemples();
+              showStatus('⚠️ Location denied. Using default area.', 'error');
+              loadTemples(); // Load default
           }
       );
   }
 
-  // --- Search Handling ---
+  // --- 5. Math Utilities ---
+  // Haversine formula to calculate distance between two lat/lon points
+  function calculateDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Earth radius in km
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+  }
+  function deg2rad(deg) { return deg * (Math.PI/180); }
+
+  // --- 6. Event Listeners ---
   function performSearch() {
       const name = document.getElementById('temple-search').value.trim();
       const radius = document.getElementById('search-radius').value;
 
-      const filters = {};
-
-      if (name) filters.search = name;
-      if (radius) filters.radius = radius;
-
-      if (currentLocation && radius) {
+      const filters = { search: name, radius: radius };
+      if (currentLocation) {
           filters.lat = currentLocation.lat;
           filters.lng = currentLocation.lng;
       }
-
       loadTemples(filters);
   }
 
-  function handleSearchClick() {
-      const radius = document.getElementById('search-radius').value;
-      if (radius && !currentLocation && CONFIG.useUserLocation) {
-          getUserLocation(true);
-      } else {
-          performSearch();
-      }
-  }
+  document.getElementById('btn-search').addEventListener('click', () => {
+      // If we don't have location yet, try to get it first
+      if (!currentLocation && CONFIG.useUserLocation) getUserLocation(true);
+      else performSearch();
+  });
 
-  function resetSearch() {
+  document.getElementById('btn-reset').addEventListener('click', () => {
       document.getElementById('temple-search').value = '';
-      document.getElementById('search-radius').value = '10';
-
+      document.getElementById('search-radius').value = '5';
       if (currentLocation) {
           map.setView([currentLocation.lat, currentLocation.lng], 13);
           performSearch();
       } else {
           loadTemples();
       }
-  }
-
-  // --- UI Utilities ---
-  function updateTempleCount(count) {
-      const el = document.getElementById('temple-count');
-      if (el) el.textContent = count;
-  }
-
-  function showStatus(message, type = 'info') {
-      const el = document.getElementById('status-message');
-      el.innerHTML = message;
-      el.className = `status-message show ${type}`;
-
-      if (type !== 'loading') {
-          setTimeout(() => el.classList.remove('show'), 3500);
-      }
-  }
-
-  // --- Event Listeners ---
-  document.getElementById('btn-search').addEventListener('click', handleSearchClick);
-  document.getElementById('btn-reset').addEventListener('click', resetSearch);
-
-  document.getElementById('temple-search').addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') handleSearchClick();
   });
 
-  // --- Boot Sequence ---
+  // Init on Load
   document.addEventListener('DOMContentLoaded', () => {
-      if (typeof L === 'undefined') {
-          document.getElementById('map').innerHTML = '<div style="padding:20px; text-align:center;">Error: Map library failed to load.</div>';
-          return;
-      }
-
       initMap();
-
-      if (CONFIG.useUserLocation) {
-          getUserLocation(true);
-      } else {
-          loadTemples();
-      }
+      if (CONFIG.useUserLocation) getUserLocation(true);
+      else loadTemples();
   });
 </script>
 {% endblock %}
