@@ -1,546 +1,608 @@
-{% extends 'base.html' %}
-{% load static %}
+{% extends 'base.html' %} {% load static %} {% block title %}Temples Map -
+Saarathi{% endblock %} {% block extra_css %}
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+/>
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
 
-{% block title %}Temples Map - Saarathi{% endblock %}
-
-{% block extra_css %}
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    html, body {
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-    }
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+  }
 
-    #map-container {
-        position: relative;
-        width: 100%;
-        height: calc(100vh - 120px);
-    }
+  #map-container {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 120px); /* Adjust based on your navbar height */
+  }
 
-    #map {
-        width: 100%;
-        height: 100%;
-        min-height: 600px;
-        background-color: #f0f0f0;
-    }
+  #map {
+    width: 100%;
+    height: 100%;
+    min-height: 600px;
+    background-color: #f0f0f0;
+    z-index: 1;
+  }
 
-    /* Search panel */
-    .search-panel {
-        position: absolute;
-        top: 20px;
-        left: 20px;
-        background: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        z-index: 1000;
-        width: 300px;
-        padding: 15px;
-    }
+  /* --- Search Panel --- */
+  .search-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    width: 300px;
+    padding: 15px;
+  }
 
-    .search-panel h3 {
-        margin: 0 0 15px 0;
-        font-size: 18px;
-        color: #333;
-    }
+  .search-panel h3 {
+    margin: 0 0 15px 0;
+    font-size: 18px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
 
-    .form-group {
-        margin-bottom: 12px;
-    }
+  .form-group {
+    margin-bottom: 12px;
+  }
 
-    .form-group label {
-        display: block;
-        font-size: 13px;
-        font-weight: 600;
-        color: #555;
-        margin-bottom: 5px;
-    }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 5px;
+  }
 
-    .form-group input,
-    .form-group select {
-        width: 100%;
-        padding: 8px 10px;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        font-size: 13px;
-        box-sizing: border-box;
-    }
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
 
-    .form-group input:focus,
-    .form-group select:focus {
-        outline: none;
-        border-color: #ff6b6b;
-        box-shadow: 0 0 3px rgba(255, 107, 107, 0.3);
-    }
+  .form-group input:focus,
+  .form-group select:focus {
+    outline: none;
+    border-color: #ff6b6b;
+    box-shadow: 0 0 3px rgba(255, 107, 107, 0.3);
+  }
 
-    .btn-search {
-        width: 100%;
-        padding: 10px;
-        background: #ff6b6b;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        font-weight: 600;
-        cursor: pointer;
-        font-size: 13px;
-        transition: background 0.3s;
-    }
+  .btn-search {
+    width: 100%;
+    padding: 10px;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
 
-    .btn-search:hover {
-        background: #ff5252;
-    }
+  .btn-search:hover {
+    background: #ff5252;
+  }
 
-    .btn-reset {
-        width: 100%;
-        padding: 8px;
-        background: #f0f0f0;
-        color: #333;
-        border: 1px solid #ddd;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 13px;
-        margin-top: 8px;
-        transition: background 0.3s;
-    }
+  .btn-reset {
+    width: 100%;
+    padding: 8px;
+    background: #f0f0f0;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    margin-top: 8px;
+    transition: background 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
 
-    .btn-reset:hover {
-        background: #e0e0e0;
-    }
+  .btn-reset:hover {
+    background: #e0e0e0;
+  }
 
-    /* Info window */
-    .temple-popup {
-        min-width: 200px;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  /* --- Pulsing Animation for Markers (Option 1) --- */
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(0.33);
+      opacity: 0.8;
     }
+    80%,
+    100% {
+      transform: scale(2); /* Expand to 2x size */
+      opacity: 0; /* Fade out */
+    }
+  }
 
-    .temple-popup-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #333;
-        margin-bottom: 8px;
-        padding-bottom: 8px;
-        border-bottom: 2px solid #ff6b6b;
+  @keyframes pulse-dot {
+    0% {
+      transform: scale(0.9);
     }
+    50% {
+      transform: scale(1.05);
+    }
+    100% {
+      transform: scale(0.9);
+    }
+  }
 
-    .temple-popup-info {
-        font-size: 13px;
-        line-height: 1.6;
-        color: #555;
-    }
+  .pulse-ring {
+    position: absolute;
+    height: 50px;
+    width: 50px;
+    /* This border color will match the marker color via inline style in JS, 
+       or default to red if not overridden */
+    border: 3px solid rgba(255, 107, 107, 0.6);
+    border-radius: 50%;
+    top: -13px; /* Center the ring around the 30px icon */
+    left: -13px;
+    animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    box-sizing: border-box;
+    pointer-events: none; /* Let clicks pass through to the marker */
+  }
 
-    .temple-popup-rating {
-        margin: 8px 0;
-        color: #ff9800;
-        font-weight: 600;
-    }
+  .temple-marker-icon {
+    position: relative;
+    z-index: 2;
+    /* Subtle breathing animation for the icon itself */
+    animation: pulse-dot 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) -0.4s
+      infinite;
+  }
 
-    .temple-popup-address {
-        font-size: 12px;
-        color: #888;
-        margin-top: 8px;
-        line-height: 1.4;
-    }
+  /* --- Popups --- */
+  .temple-popup {
+    min-width: 220px;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
 
-    .temple-popup-action {
-        margin-top: 10px;
-        text-align: center;
-    }
+  .temple-popup-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #ff6b6b;
+  }
 
-    .temple-popup-action a {
-        display: inline-block;
-        padding: 6px 12px;
-        background: #ff6b6b;
-        color: white;
-        text-decoration: none;
-        border-radius: 4px;
-        font-size: 12px;
-        font-weight: 600;
-        transition: background 0.3s;
-    }
+  .temple-popup-info {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #555;
+  }
 
-    .temple-popup-action a:hover {
-        background: #ff5252;
-    }
+  .temple-popup-rating {
+    margin: 5px 0;
+    color: #ff9800;
+    font-weight: 600;
+  }
 
-    /* Status messages */
-    .status-message {
-        position: absolute;
-        bottom: 20px;
-        left: 20px;
-        background: white;
-        padding: 12px 16px;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        z-index: 999;
-        font-size: 13px;
-        display: none;
-    }
+  .temple-popup-address {
+    font-size: 12px;
+    color: #888;
+    margin-top: 8px;
+    line-height: 1.4;
+    border-top: 1px solid #eee;
+    padding-top: 8px;
+  }
 
-    .status-message.show {
-        display: block;
-    }
+  .temple-popup-action {
+    margin-top: 12px;
+    text-align: center;
+  }
 
-    .status-message.success {
-        color: #2e7d32;
-        background: #e8f5e9;
-        border-left: 4px solid #2e7d32;
-    }
+  .temple-popup-action a {
+    display: inline-block;
+    padding: 6px 16px;
+    background: #ff6b6b;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.3s;
+  }
 
-    .status-message.error {
-        color: #c62828;
-        background: #ffebee;
-        border-left: 4px solid #c62828;
-    }
+  .temple-popup-action a:hover {
+    background: #ff5252;
+  }
 
-    /* Loading spinner */
-    .spinner {
-        display: inline-block;
-        width: 12px;
-        height: 12px;
-        border: 2px solid #f3f3f3;
-        border-top: 2px solid #ff6b6b;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-right: 8px;
-    }
+  /* --- Status Message --- */
+  .status-message {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: white;
+    padding: 12px 16px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    z-index: 999;
+    font-size: 13px;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
 
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
+  .status-message.show {
+    display: flex;
+    animation: fadeIn 0.3s ease-in;
+  }
 
-    /* Controls info */
-    .controls-info {
-        position: absolute;
-        bottom: 20px;
-        right: 20px;
-        background: white;
-        padding: 12px 16px;
-        border-radius: 4px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        font-size: 12px;
-        color: #666;
-        z-index: 999;
-    }
+  .status-message.success {
+    color: #2e7d32;
+    background: #e8f5e9;
+    border-left: 4px solid #2e7d32;
+  }
 
-    .temple-count {
-        font-weight: 600;
-        color: #333;
+  .status-message.error {
+    color: #c62828;
+    background: #ffebee;
+    border-left: 4px solid #c62828;
+  }
+
+  .status-message.loading {
+    color: #0277bd;
+    background: #e1f5fe;
+    border-left: 4px solid #0277bd;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
     }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* --- Controls Info (Bottom Right) --- */
+  .controls-info {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    background: white;
+    padding: 12px 16px;
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    font-size: 12px;
+    color: #666;
+    z-index: 999;
+  }
+
+  .temple-count {
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+  }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <div id="map-container">
-    <div id="map"></div>
+  <div id="map"></div>
 
-    <!-- Search Panel -->
-    <div class="search-panel">
-        <h3>🔍 Search Temples</h3>
-        
-        <div class="form-group">
-            <label for="temple-search">Temple Name</label>
-            <input type="text" id="temple-search" placeholder="e.g., Tirupati">
-        </div>
+  <div class="search-panel">
+    <h3><i class="fas fa-search-location"></i> Find Temples</h3>
 
-        <div class="form-group">
-            <label for="search-radius">Search Radius (km)</label>
-            <select id="search-radius">
-                <option value="">All Temples</option>
-                <option value="5">5 km</option>
-                <option value="10" selected>10 km</option>
-                <option value="15">15 km</option>
-                <option value="20">20 km</option>
-                <option value="25">25 km</option>
-                <option value="50">50 km</option>
-                <option value="100">100 km</option>
-                <option value="200">200 km</option>
-            </select>
-        </div>
-
-        <button class="btn-search" id="btn-search">
-            <i class="fas fa-search"></i> Search
-        </button>
-        <button class="btn-reset" id="btn-reset">
-            <i class="fas fa-redo"></i> Reset
-        </button>
+    <div class="form-group">
+      <label for="temple-search">Temple Name</label>
+      <input type="text" id="temple-search" placeholder="e.g., Venkateswara" />
     </div>
 
-    <!-- Status Message -->
-    <div class="status-message" id="status-message"></div>
-
-    <!-- Controls Info -->
-    <div class="controls-info">
-        <div class="temple-count">
-            📍 <span id="temple-count">0</span> temples found
-        </div>
+    <div class="form-group">
+      <label for="search-radius">Search Radius (km)</label>
+      <select id="search-radius">
+        <option value="">All Regions</option>
+        <option value="5">5 km</option>
+        <option value="10" selected>10 km</option>
+        <option value="15">15 km</option>
+        <option value="25">25 km</option>
+        <option value="50">50 km</option>
+        <option value="100">100 km</option>
+      </select>
     </div>
+
+    <button class="btn-search" id="btn-search">
+      <i class="fas fa-search"></i> Search
+    </button>
+    <button class="btn-reset" id="btn-reset">
+      <i class="fas fa-redo"></i> Reset
+    </button>
+  </div>
+
+  <div class="status-message" id="status-message"></div>
+
+  <div class="controls-info">
+    <div class="temple-count">
+      <i class="fas fa-place-of-worship"></i>
+      <span id="temple-count">0</span> temples found
+    </div>
+  </div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
-    // Configuration
-    const CONFIG = {
-        tirupati: {
-            lat: 13.6288,
-            lng: 79.4192,
-            name: 'Tirupati'
-        },
-        defaultZoom: 12,
-        clusterZoom: 13,
-        useUserLocation: {{ USE_USER_LOCATION|lower }}
-    };
+  // Configuration
+  const CONFIG = {
+      tirupati: {
+          lat: 13.6288,
+          lng: 79.4192
+      },
+      defaultZoom: 12,
+      useUserLocation: {{ USE_USER_LOCATION|default:"true"|lower }}
+  };
 
-    let map = null;
-    let markers = [];
-    let infoWindow = null;
-    let currentLocation = null;
+  let map = null;
+  let markers = [];
+  let currentLocation = null;
+  let userLocationMarker = null;
 
-    // Initialize map with Leaflet + OpenStreetMap
-    function initMap() {
-        try {
-            console.log('Initializing Leaflet map...');
-            console.log('Leaflet version:', L.version);
-            
-            map = L.map('map').setView([CONFIG.tirupati.lat, CONFIG.tirupati.lng], CONFIG.defaultZoom);
+  // --- Map Initialization ---
+  function initMap() {
+      try {
+          map = L.map('map').setView([CONFIG.tirupati.lat, CONFIG.tirupati.lng], CONFIG.defaultZoom);
 
-            // Add OpenStreetMap tiles (100% free, no API key needed)
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap contributors',
-                maxZoom: 19
-            }).addTo(map);
+          // Add OpenStreetMap tiles
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '© OpenStreetMap contributors',
+              maxZoom: 19
+          }).addTo(map);
 
-            console.log('✓ Map initialized with OpenStreetMap');
-            
-            // Force map to refresh/invalidate size after a moment
-            setTimeout(function() {
-                map.invalidateSize();
-            }, 100);
-            
-            loadTemples();
-        } catch (error) {
-            console.error('Error initializing map:', error);
-            showStatus('⚠️ Failed to load map: ' + error.message, 'error');
-        }
-    }
+          setTimeout(() => { map.invalidateSize(); }, 200);
 
-    // Load temples from API
-    function loadTemples(filters = {}) {
-        showStatus('Loading temples...', 'loading');
+      } catch (error) {
+          console.error('Error initializing map:', error);
+          showStatus('⚠️ Failed to load map tiles.', 'error');
+      }
+  }
 
-        // Build API URL
-        let url = '/temples/api/';
-        const params = new URLSearchParams();
+  // --- API Interaction ---
+  function loadTemples(filters = {}) {
+      showStatus('Loading temples...', 'loading');
 
-        if (filters.search) {
-            params.append('search', filters.search);
-        }
+      let url = '/temples/api/';
+      const params = new URLSearchParams();
 
-        if (filters.lat !== undefined && filters.lng !== undefined) {
-            params.append('lat', filters.lat);
-            params.append('lng', filters.lng);
-        }
+      if (filters.search) params.append('search', filters.search);
+      if (filters.radius) params.append('radius', filters.radius);
 
-        if (filters.radius) {
-            params.append('radius', filters.radius);
-        }
+      if (filters.lat && filters.lng) {
+          params.append('lat', filters.lat);
+          params.append('lng', filters.lng);
+      }
 
-        if (params.toString()) {
-            url += '?' + params.toString();
-        }
+      if (params.toString()) {
+          url += '?' + params.toString();
+      }
 
-        fetch(url)
-            .then(response => {
-                if (!response.ok) throw new Error('API request failed');
-                return response.json();
-            })
-            .then(data => {
-                clearMarkers();
-                addMarkers(data.data);
-                updateTempleCount(data.count);
-                showStatus(`✓ Found ${data.count} temples`, 'success');
-                console.log('✓ Loaded temples:', data.count);
-            })
-            .catch(error => {
-                console.error('Error loading temples:', error);
-                showStatus('⚠️ Error loading temples', 'error');
-            });
-    }
+      fetch(url)
+          .then(response => {
+              if (!response.ok) throw new Error('API request failed');
+              return response.json();
+          })
+          .then(data => {
+              clearMarkers();
 
-    // Add markers to map
-    function addMarkers(temples) {
-        if (!temples || temples.length === 0) {
-            showStatus('No temples found', 'error');
-            return;
-        }
+              const temples = data.data || [];
+              addMarkers(temples);
+              updateTempleCount(data.count || temples.length);
 
-        temples.forEach(temple => {
-            const iconColor = getMarkerColor(temple);
-            const icon = L.divIcon({
-                html: `<div style="background-color: ${iconColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;"><span style="color: white; font-size: 16px;">🕉️</span></div>`,
-                className: '',
-                iconSize: [30, 30],
-                iconAnchor: [15, 15]
-            });
+              showStatus(`✓ Found ${data.count || temples.length} temples`, 'success');
 
-            const marker = L.marker([temple.latitude, temple.longitude], { icon: icon })
-                .addTo(map);
+              if (filters.search && temples.length > 0 && !filters.radius) {
+                 const group = L.featureGroup(markers);
+                 map.fitBounds(group.getBounds().pad(0.1));
+              }
+          })
+          .catch(error => {
+              console.error('Error loading temples:', error);
+              showStatus('⚠️ Error loading temples. Please try again.', 'error');
+          });
+  }
 
-            // Create popup content
-            const ratingDisplay = temple.rating > 0 
-                ? `⭐ ${temple.rating} (${temple.reviews_count} reviews)`
-                : '⭐ Not rated';
+  // --- Marker Management (With Pulse Effect) ---
+  function addMarkers(temples) {
+      if (!temples || temples.length === 0) return;
 
-            const distanceDisplay = temple.distance_km 
-                ? `<div style="margin-top: 8px; color: #ff6b6b; font-weight: 600;">📍 ${temple.distance_km} km away</div>`
-                : '';
+      temples.forEach(temple => {
+          const iconColor = getMarkerColor(temple.rating || 0);
 
-            const popupContent = `
-                <div class="temple-popup">
-                    <div class="temple-popup-title">${temple.name}</div>
-                    <div class="temple-popup-info">
-                        <div class="temple-popup-rating">${ratingDisplay}</div>
-                        ${distanceDisplay}
-                    </div>
-                    <div class="temple-popup-address">${temple.address}</div>
-                    <div class="temple-popup-action">
-                        <a href="/temples/${temple.id}/">View Details →</a>
-                    </div>
-                </div>
-            `;
+          // Updated Icon HTML to include the pulse ring
+          const icon = L.divIcon({
+              html: `
+                  <div class="pulse-ring" style="border-color: ${iconColor};"></div>
+                  <div class="temple-marker-icon" style="background-color: ${iconColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+                      🕉️
+                  </div>
+              `,
+              className: '', // Remove default leaflet class to avoid box style
+              iconSize: [30, 30],
+              iconAnchor: [15, 15],
+              popupAnchor: [0, -15]
+          });
 
-            marker.bindPopup(popupContent);
-            markers.push(marker);
-        });
+          const marker = L.marker([temple.latitude, temple.longitude], { icon: icon })
+              .addTo(map);
 
-        console.log(`✓ Added ${temples.length} markers`);
-    }
+          // Build Popup Content
+          const ratingDisplay = (temple.rating > 0)
+              ? `⭐ ${temple.rating} <span style="color:#888; font-weight:400;">(${temple.reviews_count || 0})</span>`
+              : '<span style="color:#888;">Not rated</span>';
 
-    // Get marker color based on rating
-    function getMarkerColor(temple) {
-        if (temple.rating >= 4.5) return '#d32f2f';      // Red
-        else if (temple.rating >= 4.0) return '#f57c00';  // Orange
-        else if (temple.rating >= 3.5) return '#fbc02d';  // Yellow
-        else return '#1976d2';                            // Blue
-    }
+          const distanceDisplay = temple.distance_km
+              ? `<div style="margin-top: 5px; color: #ff6b6b; font-weight: 600; font-size: 12px;">📍 ${temple.distance_km} km away</div>`
+              : '';
 
-    // Clear all markers
-    function clearMarkers() {
-        markers.forEach(marker => {
-            map.removeLayer(marker);
-        });
-        markers = [];
-    }
+          const popupContent = `
+              <div class="temple-popup">
+                  <div class="temple-popup-title">${temple.name}</div>
+                  <div class="temple-popup-info">
+                      <div class="temple-popup-rating">${ratingDisplay}</div>
+                      ${distanceDisplay}
+                  </div>
+                  <div class="temple-popup-address">${temple.address || 'No address available'}</div>
+                  <div class="temple-popup-action">
+                      <a href="/temples/${temple.id}/">View Details →</a>
+                  </div>
+              </div>
+          `;
 
-    // Update temple count display
-    function updateTempleCount(count) {
-        const el = document.getElementById('temple-count');
-        if (el) el.textContent = count;
-    }
+          marker.bindPopup(popupContent);
+          markers.push(marker);
+      });
+  }
 
-    // Show status message
-    function showStatus(message, type = 'info') {
-        const statusEl = document.getElementById('status-message');
-        statusEl.textContent = message;
-        statusEl.className = `status-message show ${type}`;
+  function getMarkerColor(rating) {
+      if (rating >= 4.5) return '#d32f2f';      // Red (Excellent)
+      else if (rating >= 4.0) return '#f57c00'; // Orange (Good)
+      else if (rating >= 3.0) return '#fbc02d'; // Yellow (Average)
+      else return '#1976d2';                    // Blue (Unrated/Low)
+  }
 
-        if (type !== 'loading') {
-            setTimeout(() => {
-                statusEl.classList.remove('show');
-            }, 3000);
-        }
-    }
+  function clearMarkers() {
+      markers.forEach(marker => map.removeLayer(marker));
+      markers = [];
+  }
 
-    // Get user location
-    function getUserLocation() {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    currentLocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
-                    console.log('✓ Got user location:', currentLocation);
-                    // Load temples within 10 km by default
-                    loadTemples({
-                        lat: currentLocation.lat,
-                        lng: currentLocation.lng,
-                        radius: 10
-                    });
-                },
-                function(error) {
-                    console.warn('Geolocation error:', error);
-                    showStatus('⚠️ Unable to get your location. Loading all temples...', 'error');
-                    // Fall back to loading all temples if geolocation fails
-                    loadTemples();
-                }
-            );
-        } else {
-            console.warn('Geolocation not supported');
-            loadTemples();
-        }
-    }
+  // --- User Location Logic ---
+  function getUserLocation(triggerSearch = true) {
+      if (!navigator.geolocation) {
+          console.warn('Geolocation not supported');
+          loadTemples();
+          return;
+      }
 
-    // Search with current location
-    function searchWithLocation() {
-        if (!currentLocation) {
-            showStatus('📍 Getting your location...', 'loading');
-            getUserLocation();
-            return;
-        }
+      showStatus('📍 Locating you...', 'loading');
 
-        const templateName = document.getElementById('temple-search').value;
-        const radius = document.getElementById('search-radius').value || 10;
+      navigator.geolocation.getCurrentPosition(
+          (position) => {
+              currentLocation = {
+                  lat: position.coords.latitude,
+                  lng: position.coords.longitude
+              };
 
-        loadTemples({
-            lat: currentLocation.lat,
-            lng: currentLocation.lng,
-            radius: radius,
-            search: templateName
-        });
-    }
+              map.setView([currentLocation.lat, currentLocation.lng], 13);
 
-    // Reset search
-    function resetSearch() {
-        document.getElementById('temple-search').value = '';
-        document.getElementById('search-radius').value = '';
-        loadTemples();
-    }
+              if (userLocationMarker) map.removeLayer(userLocationMarker);
 
-    // Event listeners
-    document.getElementById('btn-search').addEventListener('click', searchWithLocation);
-    document.getElementById('btn-reset').addEventListener('click', resetSearch);
+              userLocationMarker = L.marker([currentLocation.lat, currentLocation.lng], {
+                   title: "Your Location"
+              }).addTo(map).bindPopup("<b>You are here</b>").openPopup();
 
-    // Handle Enter key in search
-    document.getElementById('temple-search').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            searchWithLocation();
-        }
-    });
+              if (triggerSearch) {
+                  performSearch();
+              }
+          },
+          (error) => {
+              console.warn('Geolocation error:', error);
+              showStatus('⚠️ Location access denied. Showing all temples.', 'error');
+              loadTemples();
+          }
+      );
+  }
 
-    // Initialize map when page loads
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM loaded, checking Leaflet...');
-        
-        if (typeof L === 'undefined') {
-            console.error('Leaflet library not loaded!');
-            showStatus('⚠️ Map library failed to load', 'error');
-            return;
-        }
-        
-        console.log('Leaflet loaded successfully');
-        initMap();
-        
-        if (CONFIG.useUserLocation) {
-            console.log('User location enabled');
-            getUserLocation();
-        } else {
-            console.log('User location disabled, showing Tirupati temples');
-            loadTemples();
-        }
-    });
+  // --- Search Handling ---
+  function performSearch() {
+      const name = document.getElementById('temple-search').value.trim();
+      const radius = document.getElementById('search-radius').value;
+
+      const filters = {};
+
+      if (name) filters.search = name;
+      if (radius) filters.radius = radius;
+
+      if (currentLocation && radius) {
+          filters.lat = currentLocation.lat;
+          filters.lng = currentLocation.lng;
+      }
+
+      loadTemples(filters);
+  }
+
+  function handleSearchClick() {
+      const radius = document.getElementById('search-radius').value;
+      if (radius && !currentLocation && CONFIG.useUserLocation) {
+          getUserLocation(true);
+      } else {
+          performSearch();
+      }
+  }
+
+  function resetSearch() {
+      document.getElementById('temple-search').value = '';
+      document.getElementById('search-radius').value = '10';
+
+      if (currentLocation) {
+          map.setView([currentLocation.lat, currentLocation.lng], 13);
+          performSearch();
+      } else {
+          loadTemples();
+      }
+  }
+
+  // --- UI Utilities ---
+  function updateTempleCount(count) {
+      const el = document.getElementById('temple-count');
+      if (el) el.textContent = count;
+  }
+
+  function showStatus(message, type = 'info') {
+      const el = document.getElementById('status-message');
+      el.innerHTML = message;
+      el.className = `status-message show ${type}`;
+
+      if (type !== 'loading') {
+          setTimeout(() => el.classList.remove('show'), 3500);
+      }
+  }
+
+  // --- Event Listeners ---
+  document.getElementById('btn-search').addEventListener('click', handleSearchClick);
+  document.getElementById('btn-reset').addEventListener('click', resetSearch);
+
+  document.getElementById('temple-search').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleSearchClick();
+  });
+
+  // --- Boot Sequence ---
+  document.addEventListener('DOMContentLoaded', () => {
+      if (typeof L === 'undefined') {
+          document.getElementById('map').innerHTML = '<div style="padding:20px; text-align:center;">Error: Map library failed to load.</div>';
+          return;
+      }
+
+      initMap();
+
+      if (CONFIG.useUserLocation) {
+          getUserLocation(true);
+      } else {
+          loadTemples();
+      }
+  });
 </script>
 {% endblock %}

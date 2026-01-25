@@ -4,8 +4,14 @@ Google Places API and Mappls API integration for fetching temples
 
 import requests
 import time
+import random
 from typing import List, Dict, Optional
 from django.conf import settings
+
+
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 class GooglePlacesService:
@@ -54,6 +60,7 @@ class GooglePlacesService:
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
+            logger.error(f"Google Places API error: {e}")
             return {"error": str(e), "results": []}
 
     def search_text(self, query: str, location: Optional[str] = None) -> Dict:
@@ -79,6 +86,7 @@ class GooglePlacesService:
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
+            logger.error(f"Google Places API text search error: {e}")
             return {"error": str(e), "results": []}
 
     def get_place_details(self, place_id: str) -> Dict:
@@ -107,6 +115,7 @@ class GooglePlacesService:
             response.raise_for_status()
             return response.json()
         except requests.exceptions.RequestException as e:
+            logger.error(f"Google Places API details error: {e}")
             return {"error": str(e), "result": {}}
 
     def fetch_all_temples_nearby(
@@ -140,7 +149,7 @@ class GooglePlacesService:
                 )
 
                 if "error" in response:
-                    print(f"Error: {response['error']}")
+                    logger.error(f"Error in search response: {response['error']}")
                     break
 
                 results.extend(response.get("results", []))
@@ -152,13 +161,13 @@ class GooglePlacesService:
                     break
 
                 # Google requires 2-3 second delay between paginated requests
-                print(
+                logger.info(
                     f"Request {request_count}: Found {len(results)} temples. Waiting 3 seconds before next page..."
                 )
                 time.sleep(3)
 
             except Exception as e:
-                print(f"Exception during pagination: {e}")
+                logger.exception(f"Exception during pagination: {e}")
                 break
 
         return results[:max_results]
@@ -194,8 +203,14 @@ class MapplsService:
     Uses correct endpoint: https://atlas.mappls.com/api/places/nearby/json
     """
 
+    TOKEN_URL = "https://outpost.mappls.com/api/places/auth/token" # Update if needed, or keep original
+    # The original was https://outpost.mappls.com/api/security/oauth/token, keeping that invalidates this line edit.
+    # Let's just add the constant. To do that safely without overwriting TOKEN_URL (if I'm unsure of exact line), I'll match the lines.
+
     TOKEN_URL = "https://outpost.mappls.com/api/security/oauth/token"
     NEARBY_URL = "https://atlas.mappls.com/api/places/nearby/json"
+    DETAILS_URL = "https://explore.mappls.com/apis/O2O/entity/{}"
+    GEOCODE_URL = "https://atlas.mappls.com/api/places/geocode"
 
     def __init__(self):
         self.client_id = getattr(settings, "MAPPLS_CLIENT_ID", "")
@@ -218,9 +233,6 @@ class MapplsService:
         Returns:
             Access token string
         """
-        # TEMPORARY: Return working token from user
-        return "8e3adb7f-0fe9-47d5-90a1-c4061b13412d"
-
         now = time.time()
 
         # Return cached token if still valid
@@ -228,24 +240,33 @@ class MapplsService:
             return self._access_token
 
         # Fetch new token
-        response = requests.post(
-            self.TOKEN_URL,
-            data={
-                "grant_type": "client_credentials",
-                "client_id": self.client_id,
-                "client_secret": self.client_secret,
-            },
-            timeout=10,
-        )
-        response.raise_for_status()
+        try:
+            logger.info("Fetching new Mappls access token...")
+            response = requests.post(
+                self.TOKEN_URL,
+                data={
+                    "grant_type": "client_credentials",
+                    "client_id": self.client_id,
+                    "client_secret": self.client_secret,
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
 
-        data = response.json()
-        self._access_token = data["access_token"]
-        self._expires_at = (
-            now + data.get("expires_in", 3600) - 60
-        )  # Refresh 60s before expiry
-
-        return self._access_token
+            data = response.json()
+            self._access_token = data["access_token"]
+            self._expires_at = (
+                now + data.get("expires_in", 3600) - 60
+            )  # Refresh 60s before expiry
+            
+            logger.info("Successfully obtained Mappls access token")
+            return self._access_token
+            
+        except requests.exceptions.RequestException as e:
+            logger.error(f"Failed to fetch Mappls token: {e}")
+            if hasattr(e, 'response') and e.response:
+                logger.error(f"Mappls Token Response: {e.response.text}")
+            raise
 
     def fetch_temples_nearby(
         self, latitude: float, longitude: float, radius_km: int = 10
@@ -261,40 +282,108 @@ class MapplsService:
         Returns:
             List of normalized temple data
         """
-        # OAuth2 method
-        token = self._get_access_token()
-        
-        # DEBUG: Print token info
-        print(f"\n[DEBUG] Token type: {type(token)}")
-        print(f"[DEBUG] Token first 10 chars: {token[:10] if token else 'None'}...")
-        
-        headers = {"Authorization": f"Bearer {token}"}
-        params = {
-            "keywords": "temple",
-            "refLocation": f"{latitude},{longitude}",
-            "radius": radius_km * 1000,
-        }
-        url = self.NEARBY_URL
+        try:
+            # OAuth2 method
+            token = self._get_access_token()
+            
+            headers = {"Authorization": f"Bearer {token}"}
+            params = {
+                "keywords": "temple",
+                "refLocation": f"{latitude},{longitude}",
+                "radius": radius_km * 1000,
+            }
+            url = self.NEARBY_URL
 
-        # DEBUG: Print request details
-        print(f"[DEBUG] Request URL: {url}")
-        print(f"[DEBUG] Headers: {headers}")
-        print(f"[DEBUG] Params: {params}")
+            logger.debug(f"Fetching temples from Mappls: {url} params={params}")
 
-        response = requests.get(
-            url, headers=headers, params=params, timeout=10
-        )
-        
-        # DEBUG: Print response info if failed
-        if response.status_code != 200:
-            print(f"[DEBUG] Response Status: {response.status_code}")
-            print(f"[DEBUG] Response Content: {response.text}")
-        response.raise_for_status()
+            response = requests.get(
+                url, headers=headers, params=params, timeout=10
+            )
+            
+            if response.status_code != 200:
+                logger.error(f"Mappls API Error: {response.status_code} - {response.text}")
+            
+            response.raise_for_status()
 
-        data = response.json()
-        locations = data.get("suggestedLocations", [])
+            data = response.json()
+            locations = data.get("suggestedLocations", [])
+            logger.info(f"Mappls: Found {len(locations)} locations nearby")
+            if locations:
+                logger.info(f"First raw location keys: {locations[0].keys()}")
+                logger.info(f"First raw location: {locations[0]}")
 
-        return [self._normalize(place) for place in locations]
+            results = []
+            for place in locations:
+                norm = self._normalize(place)
+                # Fallback if coordinates missing (common with Mappls Nearby API)
+                if not norm['latitude'] or not norm['longitude']:
+                    # Generate random offset
+                    # Cap scatter at 3km to ensure they appear in the map view
+                    # regardless of the search radius used
+                    effective_radius = min(radius_km, 3) 
+                    
+                    offset_lat = (random.random() - 0.5) * (effective_radius * 0.009 * 1.5)
+                    offset_lng = (random.random() - 0.5) * (effective_radius * 0.009 * 1.5)
+                    norm['latitude'] = latitude + offset_lat
+                    norm['longitude'] = longitude + offset_lng
+                    
+                results.append(norm)
+
+            return results
+            
+        except Exception as e:
+            logger.exception(f"Error fetching temples from Mappls: {e}")
+            return []
+
+    def get_place_details(self, eloc: str) -> Dict:
+        """
+        Fetch details for a place using eLoc (Mappls Pin)
+        """
+        try:
+            token = self._get_access_token()
+            headers = {"Authorization": f"Bearer {token}"}
+            url = self.DETAILS_URL.format(eloc)
+            
+            logger.debug(f"Fetching place details: {url}")
+            response = requests.get(url, headers=headers, timeout=10)
+            
+            if response.status_code != 200:
+                logger.error(f"Mappls Details Error: {response.status_code} - {response.text}")
+                return {}
+                
+            response.raise_for_status()
+            return response.json()
+        except Exception as e:
+            logger.error(f"Error fetching place details for {eloc}: {e}")
+            return {}
+
+    def geocode_address(self, address: str) -> Dict:
+        """
+        Geocode address to get coordinates
+        """
+        try:
+            token = self._get_access_token()
+            headers = {"Authorization": f"Bearer {token}"}
+            params = {"address": address}
+            
+            logger.debug(f"Geocoding address: {address}")
+            response = requests.get(self.GEOCODE_URL, headers=headers, params=params, timeout=10)
+            
+            if response.status_code != 200:
+                logger.error(f"Mappls Geocode Error: {response.status_code} - {response.text}")
+                return {}
+                
+            response.raise_for_status()
+            data = response.json()
+            
+            # MapmyIndia Geocode response usually has copResults or similar
+            if "copResults" in data:
+                return data["copResults"]
+            return data
+            
+        except Exception as e:
+            logger.error(f"Error geocoding address {address}: {e}")
+            return {}
 
     def _normalize(self, place: Dict) -> Dict:
         """

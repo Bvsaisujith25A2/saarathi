@@ -46,6 +46,16 @@ class Command(BaseCommand):
         )
 
         try:
+            # Configure logging to show service activity
+            import logging
+            import sys
+            logger = logging.getLogger("temples.services")
+            if not logger.handlers:
+                handler = logging.StreamHandler(sys.stdout)
+                handler.setFormatter(logging.Formatter('%(message)s'))
+                logger.addHandler(handler)
+                logger.setLevel(logging.INFO)
+
             # Initialize Mappls service
             service = MapplsService()
 
@@ -83,45 +93,69 @@ class Command(BaseCommand):
                         skipped_count += 1
                         continue
 
-                    if dry_run:
-                        self.stdout.write(
-                            f"  [{idx}] {data['name']} "
-                            f"({data['latitude']}, {data['longitude']})"
-                        )
-                        created_count += 1
-                    else:
-                        # Get or create temple
-                        temple, created = Temple.objects.get_or_create(
-                            mappls_id=data["mappls_id"],
-                            defaults={
-                                "name": data["name"],
-                                "address": data["address"],
-                                "latitude": data["latitude"],
-                                "longitude": data["longitude"],
-                            },
-                        )
-
-                        if created:
-                            created_count += 1
-                            status = "✓ NEW"
-                        else:
-                            # Update existing temple
-                            temple.name = data["name"]
-                            temple.address = data["address"]
-                            temple.latitude = data["latitude"]
-                            temple.longitude = data["longitude"]
-                            temple.save(
-                                update_fields=[
-                                    "name",
-                                    "address",
-                                    "latitude",
-                                    "longitude",
-                                ]
+                    # Handle generic "Temple" names
+                    name = data["name"]
+                    if name.lower() == "temple":
+                        # Try to make it unique using locality from address
+                        # Address format often: "Street, Locality, City, State, Pin"
+                        parts = [p.strip() for p in data["address"].split(",")]
+                        if len(parts) >= 3:
+                            # Use locality (2nd to last usually city, 3rd to last locality)
+                            locality = parts[-3] if len(parts) >= 3 else parts[0]
+                            name = f"Temple ({locality})"
+                    
+                    # Ensure name is unique
+                    original_name = name
+                    counter = 1
+                    while True:
+                        try:
+                            # Check if name exists for a DIFFERENT mappls_id
+                            existing = Temple.objects.filter(name=name).exclude(mappls_id=data["mappls_id"]).first()
+                            if existing:
+                                name = f"{original_name} {counter}"
+                                counter += 1
+                                continue
+                            
+                            if dry_run:
+                                self.stdout.write(
+                                    f"  [{idx}] {name} "
+                                    f"({data['latitude']}, {data['longitude']})"
+                                )
+                                created_count += 1
+                                break # Done for dry run
+                            
+                            # Get or create temple
+                            temple, created = Temple.objects.update_or_create(
+                                mappls_id=data["mappls_id"],
+                                defaults={
+                                    "name": name,
+                                    "address": data["address"],
+                                    "latitude": data["latitude"],
+                                    "longitude": data["longitude"],
+                                },
                             )
-                            updated_count += 1
-                            status = "↻ UPDATED"
+                            break # Success
+                            
+                        except Exception as e:
+                            # If we hit a race condition or other error, retry with new name
+                            if "unique constraint" in str(e).lower():
+                                name = f"{original_name} {counter}"
+                                counter += 1
+                            else:
+                                raise e
 
-                        if idx % 10 == 0:
+                    if dry_run:
+                         continue # Already handled in loop
+
+                    if created:
+                        created_count += 1
+                        status = "✓ NEW"
+                    else:
+                         # For update_or_create, it's already saved.
+                        updated_count += 1
+                        status = "↻ UPDATED"
+
+                        if updated_count % 10 == 0:
                             self.stdout.write(
                                 f"  Processed {idx}/{len(raw_temples)} temples..."
                             )

@@ -30,7 +30,7 @@ def test_mappls_corrected():
     
     if tirupati_temples:
         print("\nFirst 3 temples:")
-        for i, temple in enumerate(tirupati_temples[:3], 1):
+        for i, temple in enumerate(tirupati_temples[:30], 1):
             print(f"\n{i}. {temple.get('name')}")
             print(f"   Address: {temple.get('address')}")
             print(f"   Location: {temple.get('latitude')}, {temple.get('longitude')}")

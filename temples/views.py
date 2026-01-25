@@ -52,6 +52,7 @@ def temples_map(request):
         'temples_json': list(temples),
         'mappls_key': settings.MAPPLS_API_KEY,
         'current_year': timezone.now().year,
+        'show_verified_only': settings.MAP_SHOW_VERIFIED_ONLY,
     }
     return render(request, 'temples/temples_map.html', context)
 

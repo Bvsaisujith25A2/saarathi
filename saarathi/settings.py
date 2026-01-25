@@ -197,4 +197,5 @@ MAPPLS_CLIENT_SECRET = env('MAPPLS_CLIENT_SECRET', default='')
 
 # Map Settings
 USE_USER_LOCATION = env.bool('USE_USER_LOCATION', default=True)
+MAP_SHOW_VERIFIED_ONLY = env.bool('MAP_SHOW_VERIFIED_ONLY', default=False)
 
